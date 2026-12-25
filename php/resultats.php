@@ -1,10 +1,11 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/securite.php';
 
 date_default_timezone_set('Europe/Paris');
 
-$contenuJson   = file_get_contents("../json/voyagesv2.json");
+$contenuJson   = file_get_contents("../json/voyages.json");
 $listeVoyages  = json_decode($contenuJson, true);
 
 $dateDepartChaine  = $_POST['date_depart'] ?? '';
@@ -62,7 +63,7 @@ $destRefusees = array_diff($destinations, $destTrouvees);
 
         <?php if (!empty($destRefusees)): ?>
             <?php foreach ($destRefusees as $dest): ?>
-                <p class="erreur">Les dates saisies ne correspondent pas aux disponibilités pour la destination « <?=($dest)?> ».</p>
+                <p class="erreur">Les dates saisies ne correspondent pas aux disponibilités pour la destination « <?= e($dest) ?> ».</p>
             <?php endforeach; ?>
         <?php endif; ?>
 
@@ -90,22 +91,22 @@ $destRefusees = array_diff($destinations, $destTrouvees);
               $duree = $voyage['timestamp_fin2'] - $voyage['timestamp_debut'];
             ?>
             <div class="un-carré-info" 
-                 data-debut="<?= $voyage['timestamp_debut'] ?>"
-                 data-fin="<?= $voyage['timestamp_fin2'] ?>"
-                 data-prix="<?= $voyage['prix_num'] ?>"
-                 data-duree="<?= $duree ?>">
-                <img src="<?= ($voyage['image']) ?>" alt="<?= ($voyage['titre']) ?>">
+                 data-debut="<?= e($voyage['timestamp_debut']) ?>"
+                 data-fin="<?= e($voyage['timestamp_fin2']) ?>"
+                 data-prix="<?= e($voyage['prix_num']) ?>"
+                 data-duree="<?= e($duree) ?>">
+                <img src="<?= e($voyage['image']) ?>" alt="<?= e($voyage['titre']) ?>">
                 <div class="info-texte">
-                    <h3> Étape 1 : <?= ($voyage['titre']) ?> <br>Étape 2 : <?= ($voyage['titre2']) ?> </h3>
+                    <h3> Étape 1 : <?= e($voyage['titre']) ?> <br>Étape 2 : <?= e($voyage['titre2']) ?> </h3>
                     <b>
                       📅 Du <?= date('d/m/Y', $voyage['timestamp_debut']) ?> au <?= date('d/m/Y', $voyage['timestamp_fin2']) ?><br>
-                      💶 <?= ($voyage['prix']) ?> pour <?= $voyage['nb_personnes'] ?> personne(s)<br>
-                      <span class="stars"><?= ($voyage['etoiles']) ?></span> (<?= $voyage['avis'] ?> avis)
+                      💶 <?= e($voyage['prix']) ?> pour <?= e($voyage['nb_personnes']) ?> personne(s)<br>
+                      <span class="stars"><?= e($voyage['etoiles']) ?></span> (<?= e($voyage['avis']) ?> avis)
                         <br> <br>
                         Vous pourrez modifier les options du voyages tels que le nombre de personnes, les activités, les hébergements... et donc le prix en cliquant sur Vue détaillée du voyage
                     </b>
                     <br><br>
-                    <a href="vuedetaillev2.php?id=<?= $indice ?>" class="boutton-recherche">Vue détaillée du voyage</a>
+                    <a href="detail_voyage.php?id=<?= e($indice) ?>" class="boutton-recherche">Vue détaillée du voyage</a>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -116,6 +117,6 @@ $destRefusees = array_diff($destinations, $destTrouvees);
     <?php endif; ?>
          </div>
     <?php include("footer.php"); ?>
-      <script src="../js/recherchev2.js"></script>
+      <script src="../js/tri_voyages.js"></script>
 </body>
 </html>

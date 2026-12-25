@@ -12,7 +12,7 @@
 
   <section class="titre">
     <h1>Explorez les <span>Abysses</span></h1>
-    <form method="POST" action="recherchev2.php" id="formRecherche">
+    <form method="POST" action="resultats.php" id="formRecherche">
       <div class="recherche-tout">
         <div class="bulle">
           <label>📍 Destination</label>
@@ -68,7 +68,7 @@
 
   <?php include("footer.php") ?>
 
-  <script src="../js/recherchev1.js"></script>
+  <script src="../js/recherche.js"></script>
 </body>
 </html>
 

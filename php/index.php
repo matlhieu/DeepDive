@@ -1,8 +1,9 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 
 date_default_timezone_set('Europe/Paris');
-$voyages_json = file_get_contents("../json/voyagesv2.json");
+$voyages_json = file_get_contents("../json/voyages.json");
 $voyages_all = json_decode($voyages_json, true);
 $voyages = array_slice($voyages_all, -4, null, true); 
 ?>
@@ -23,7 +24,7 @@ $voyages = array_slice($voyages_all, -4, null, true);
 	 <h1 class="slogan">
 	  <p>Plongée au coeur des<br>océans avec Deep<span>Dive</span> !</p>
 	 </h1>
-	 <a href="recherchev1.php" class="btn-plongez">Plongez dès Maintenant</a>
+	 <a href="recherche.php" class="btn-plongez">Plongez dès Maintenant</a>
 	</div>
  </section>
  
@@ -42,25 +43,25 @@ $voyages = array_slice($voyages_all, -4, null, true);
 
 								<?php foreach ($voyages as $realIndex => $voyage): ?>
 										<div class="box">
-												<img src="<?= ($voyage['image']) ?>" alt="<?= ($voyage['titre']) ?>">
+												<img src="<?= e($voyage['image']) ?>" alt="<?= e($voyage['titre']) ?>">
 												<div class="content">
-													<h3> Étape 1 : <?= ($voyage['titre']) ?> <br>
-													  Étape 2 : <?= ($voyage['titre2']) ?> </h3>
+													<h3> Étape 1 : <?= e($voyage['titre']) ?> <br>
+													  Étape 2 : <?= e($voyage['titre2']) ?> </h3>
 														<p>
 																📅 Du <?= date('d/m/Y', strtotime($voyage['date_debut'])) ?> au <?= date('d/m/Y', strtotime($voyage['date_fin2'])) ?><br>
-																💶 <?= ($voyage['prix']) ?> pour <?= $voyage['nb_personnes'] ?> personne(s)<br>
-																<span class="stars"><?= ($voyage['etoiles']) ?></span> (<?= ($voyage['avis']) ?> avis)
+																💶 <?= e($voyage['prix']) ?> pour <?= e($voyage['nb_personnes']) ?> personne(s)<br>
+																<span class="stars"><?= e($voyage['etoiles']) ?></span> (<?= e($voyage['avis']) ?> avis)
 															<br>
 															Vous pourrez modifier les options du voyages tels que le nombre de personnes, les activités, les hébergements... et donc le prix en cliquant sur Réserver
 														</p>
 												</div>
 												<button class="btn">
-													<a href="vuedetaillev2.php?id=<?= $realIndex ?>">Réserver</a>
+													<a href="detail_voyage.php?id=<?= e($realIndex) ?>">Réserver</a>
 												</button>
 										</div>
 								<?php endforeach; ?>
 						<?php else: ?>
-								<p style="color: red; text-align: center;">Erreur : impossible de lire les données. Vérifie le fichier <code>voyagesv2.json</code>.</p>
+								<p style="color: red; text-align: center;">Erreur : impossible de lire les données. Vérifie le fichier <code>voyages.json</code>.</p>
 						<?php endif; ?>
 				</div>
 		</section>

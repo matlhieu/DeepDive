@@ -1,7 +1,8 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 
-if ($_SESSION['role'] !== 'Admin'){		
+if (($_SESSION['role'] ?? '') !== 'Admin'){		
 	header('Location: login.php');
 	exit();
 }
@@ -57,16 +58,16 @@ $totalPages = ceil($totalUsers / $usersPerPage);
 				<?php foreach ($paginatedUsers as $user): ?>
 						<tr>
 						
-								<td><?= $user['nom'] ?></td>
-								<td><?= $user['prenom'] ?></td>
-								<td><?= $user['mail']  ?></td>
-								<td><?= $user['role'] ?></td>
+								<td><?= e($user['nom']) ?></td>
+								<td><?= e($user['prenom']) ?></td>
+								<td><?= e($user['mail']) ?></td>
+								<td><?= e($user['role']) ?></td>
 								
 								<td>
   <button type="button"
           class="btn btn-vip action-btn"
           data-type="vip"
-          data-email="<?= $user['mail'] ?>"
+          data-email="<?= e($user['mail']) ?>"
   >
     <?= ($user['VIP'] === 'VIP') ? 'VIP' : 'non VIP' ?>
   </button>
@@ -75,7 +76,7 @@ $totalPages = ceil($totalUsers / $usersPerPage);
   <button type="button"
           class="btn btn-ban action-btn"
           data-type="ban"
-          data-email="<?= $user['mail'] ?>"
+          data-email="<?= e($user['mail']) ?>"
   >
     <?= ($user['bannissement'] === 'BANNI') ? 'Débannir' : 'Bannir' ?>
   </button>
@@ -89,7 +90,7 @@ $totalPages = ceil($totalUsers / $usersPerPage);
 <div class="pagination">
 		<?php for ($i = 1; $i <= $totalPages; $i++): ?>
 
-				<a href="?page=<?= $i ?>" class="<?= ($i == $page) ? 'active' : '' ?>"><?= $i ?></a>
+				<a href="?page=<?= e($i) ?>" class="<?= ($i == $page) ? 'active' : '' ?>"><?= e($i) ?></a>
 	
 		<?php endfor; ?>
 </div>

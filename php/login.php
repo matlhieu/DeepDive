@@ -1,42 +1,31 @@
 <?php
 
 session_start();
+require_once __DIR__ . '/securite.php';
 
 $file = '../json/utilisateurs.json';
 $users = json_decode(file_get_contents($file), true);
 $error = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $mail = $_POST['mail'];
-    $mdp = $_POST['mdp'];
+    $mail = $_POST['mail'] ?? '';
+    $mdp = $_POST['mdp'] ?? '';
+    $user = is_string($mail) ? ($users[$mail] ?? null) : null;
 
-
-    if (isset($users[$mail])) {
-		
-        if (password_verify($mdp, $users[$mail]['mdp'])) {
-            
-            $_SESSION["nom"] = $users[$mail]["nom"];
-            $_SESSION["prenom"] = $users[$mail]["prenom"];
-	    $_SESSION['mail'] = $mail;
-            $_SESSION["naissance"] = $users[$mail]["naissance"];
-            $_SESSION["tel"] = $users[$mail]["tel"];
-            $_SESSION["role"] = $users[$mail]["role"];
-
-            if ($users[$mail]['role'] === 'Admin') {
-                header('Location: admin.php');
-            } else {
-                header('Location: profil.php');
-            }
-            exit();
-        } else {
-            $error = "Mauvais mail ou mot de passe";
-        }
+    // Même message dans les deux cas, pour ne pas révéler quels mails ont un compte
+    if (!$user || !is_string($mdp) || !password_verify($mdp, $user['mdp'])) {
+        $error = "Mauvais mail ou mot de passe";
+    } elseif ($user['bannissement'] === 'BANNI') {
+        $error = "Ce compte est suspendu.";
     } else {
-        $error = "Pas de compte enregistrer avec ce mail";
+        session_regenerate_id(true); // protection contre la fixation de session
+        foreach (['nom', 'prenom', 'mail', 'naissance', 'role'] as $champ) {
+            $_SESSION[$champ] = $user[$champ];
+        }
+        header('Location: ' . ($user['role'] === 'Admin' ? 'admin.php' : 'profil.php'));
+        exit();
     }
 }
-
-
 ?>
 
 <!DOCTYPE html>
@@ -73,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     	</form>
 
 		<?php if (!empty($error)) : ?>
-            <p style="color:red;"><?php echo ($error); ?></p>
+            <p style="color:red;"><?php echo e($error); ?></p>
         <?php endif; ?>
 
     	<div class="login-link">
@@ -87,7 +76,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 <?php include("footer.php") ?>
 
-<script src="../js/verification2.js"></script>
+<script src="../js/validation_connexion.js"></script>
 	
 </body>
 </html>

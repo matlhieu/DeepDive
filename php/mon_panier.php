@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 date_default_timezone_set('Europe/Paris');
 
 $panier = $_SESSION['panier'] ?? [];
@@ -59,33 +60,33 @@ $_SESSION['panier'] = $voyages_uniques;
           $duree           = $timestamp_fin - $timestamp_debut;
         ?>
         <div class="un-carré-info"
-             data-debut="<?= $timestamp_debut ?>"
-             data-fin="<?= $timestamp_fin ?>"
-             data-prix="<?= $prix_num ?>"
-             data-duree="<?= $duree ?>">
-          <img src="<?= ($voyage['image']) ?>" alt="Image du voyage">
+             data-debut="<?= e($timestamp_debut) ?>"
+             data-fin="<?= e($timestamp_fin) ?>"
+             data-prix="<?= e($prix_num) ?>"
+             data-duree="<?= e($duree) ?>">
+          <img src="<?= e($voyage['image']) ?>" alt="Image du voyage">
           <div class="info-texte">
-            <h3>Étape 1 : <?= ($voyage['titre']) ?><br>Étape 2 : <?= ($voyage['titre2']) ?></h3>
+            <h3>Étape 1 : <?= e($voyage['titre']) ?><br>Étape 2 : <?= e($voyage['titre2']) ?></h3>
             <b>
               📅 Du <?= date('d/m/Y', $timestamp_debut) ?> au <?= date('d/m/Y', $timestamp_fin) ?><br>
-              💶 <?= ($voyage['prix_total']) ?> € pour <?= ($voyage['nb_personnes']) ?> personne(s)
+              💶 <?= e($voyage['prix_total']) ?> € pour <?= e($voyage['nb_personnes']) ?> personne(s)
             </b>
 
             <form action="paiement.php" method="POST" style="margin-top: 1rem;">
               <?php foreach ($voyage as $key => $value): ?>
                 <?php if (is_array($value)): ?>
                   <?php foreach ($value as $val): ?>
-                    <input type="hidden" name="<?= ($key) ?>[]" value="<?= ($val) ?>">
+                    <input type="hidden" name="<?= e($key) ?>[]" value="<?= e($val) ?>">
                   <?php endforeach; ?>
                 <?php else: ?>
-                  <input type="hidden" name="<?= ($key) ?>" value="<?= ($value) ?>">
+                  <input type="hidden" name="<?= e($key) ?>" value="<?= e($value) ?>">
                 <?php endif; ?>
               <?php endforeach; ?>
               <input type="submit" class="boutton-recherche" value="Payer">
             </form>
 
             <form action="supprimer_panier.php" method="GET">
-              <input type="hidden" name="index" value="<?= $index ?>">
+              <input type="hidden" name="index" value="<?= e($index) ?>">
               <input type="submit" class="boutton-recherche" value="Supprimer ce voyage">
             </form>
           </div>
@@ -97,6 +98,6 @@ $_SESSION['panier'] = $voyages_uniques;
 </div>
 
 <?php include("footer.php"); ?>
-<script src="../js/recherchev2.js"></script>
+<script src="../js/tri_voyages.js"></script>
 </body>
 </html>

@@ -1,73 +1,32 @@
 {
-    "mathieu@deepdive.cy": {
-        "nom": "Ngu",
-        "prenom": "Mathieu",
-        "naissance": "2005-06-01",
-        "mail": "mathieu@deepdive.cy",
-        "mdp": "$2y$10$KoXd\/SNiYtpFNremEUXBWuvuFpvfE30IHeLvMuVuUz5JQAxKpjzh6",
+    "admin@deepdive.example": {
+        "nom": "Démo",
+        "prenom": "Admin",
+        "naissance": "1990-01-01",
+        "mail": "admin@deepdive.example",
+        "mdp": "$2y$10$FnFLrrVkxBuSxOCrZBGFD.IlJo7iIBh0vfgTGdgfqvLQ6/2REuIUu",
         "role": "Admin",
         "bannissement": "non BANNI",
         "VIP": "non VIP"
     },
-    "lucien@deepdive.cy": {
-        "nom": "Boy",
-        "prenom": "Lucien",
-        "naissance": "2005-06-01",
-        "mail": "lucien@deepdive.cy",
-        "mdp": "$2y$10$4fZknNgxn\/1lJ58Ex3icbe0ZLTSwglgngjYAM.k5w9TLhFHrjsdqC",
-        "role": "Admin",
-        "bannissement": "non BANNI",
-        "VIP": "non VIP"
-    },
-    "marc@deepdive.cy": {
-        "nom": "A",
-        "prenom": "Marc",
-        "naissance": "2005-06-01",
-        "mail": "marc@deepdive.cy",
-        "mdp": "$2y$10$EEyPZHgE2hPE\/uTO1\/RpRukWffJTRJK\/h5MfbVhqGso1T64U5ivPO",
-        "role": "Admin",
-        "bannissement": "non BANNI",
-        "VIP": "non VIP"
-    },
-    "ayman@deepdive.cy": {
-        "nom": "A",
-        "prenom": "Ayman",
-        "naissance": "2005-06-01",
-        "mail": "ayman@deepdive.cy",
-        "mdp": "$2y$10$9xY68Vh7nv\/cZ7FKjfg9t.0OM1w2bZdxhgCzJYNFHgbY0PHv3Eu4K",
-        "role": "Admin",
-        "bannissement": "non BANNI",
-        "VIP": "non VIP"
-    },
-    "caliste@deepdive.cy": {
-        "nom": "Hebert",
-        "prenom": "Caliste",
-        "naissance": "2006-08-01",
-        "mail": "calistedeepdive.cy",
-        "mdp": "$2b$12$RxYhI1OQAJiYdqUHhc4dTOcoxT3V1MYbuNfB8ZUek7gFpkXcut2tK",
+    "client@deepdive.example": {
+        "nom": "Démo",
+        "prenom": "Client",
+        "naissance": "1995-01-01",
+        "mail": "client@deepdive.example",
+        "mdp": "$2y$10$gvs27X07gkYstbkbdBLkkevYWG.6K6FoTTVMNs5XPuE.gAbseukoW",
         "role": "client",
         "bannissement": "non BANNI",
         "VIP": "non VIP"
     },
-    "zen@deepdive.cy": {
-        "nom": "Kaka",
-        "prenom": "Zen",
-        "naissance": "2006-01-03",
-        "mail": "zen@deepdive.cy",
-        "mdp": "$2b$12$7eR2dPnFBKGUrTUx0A7Gne4V89u/2RoeL2CUlziPcQd20UJ0F3ezu",
-        "role": "client",
-        "bannissement": "non BANNI",
-        "VIP": "non VIP"
-    },
-    "messi@deepdive.cy": {
-        "nom": "Lionel",
-        "prenom": "Messi",
-        "naissance": "1995-08-11",
-        "mail": "messi@deepdive.cy",
-        "mdp": "$2b$12$AfRpjZ.kOUC1fqIVdvKd6.OqjzvqOhRY.v/BFhcu/GdrxsTpmH9fe",
+    "suspendu@deepdive.example": {
+        "nom": "Démo",
+        "prenom": "Suspendu",
+        "naissance": "1992-01-01",
+        "mail": "suspendu@deepdive.example",
+        "mdp": "$2y$10$VY9KI3Afcg2LpGLnDYfqQ.MecHH54ivJLuGHB9v9fR/FrKtUjcQ9.",
         "role": "client",
         "bannissement": "BANNI",
         "VIP": "non VIP"
     }
- 
 }

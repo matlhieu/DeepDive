@@ -1,0 +1,11 @@
+name: Vérification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  syntaxe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Syntaxe PHP
+        run: find php -name '*.php' -print0 | xargs -0 -n1 php -l

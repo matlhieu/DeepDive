@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
   
    
@@ -66,6 +67,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
    
    file_put_contents($file, json_encode($utilisateurs, JSON_PRETTY_PRINT));
    
+    session_regenerate_id(true);
     $_SESSION["nom"] = $userData["nom"];
     $_SESSION["prenom"] = $userData["prenom"];
     $_SESSION["mail"] = $userData["mail"];
@@ -99,22 +101,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
            <?php if(isset($_SESSION['message'])): ?>
            <div class="message"><?php echo $_SESSION['message']; unset($_SESSION['message']); ?></div>
            <?php endif; ?>
-           <form action="<?php echo ($_SERVER["PHP_SELF"]); ?>" method="POST" autocomplete="off">
+           <form action="<?php echo e($_SERVER["PHP_SELF"]); ?>" method="POST" autocomplete="off">
                <div class="form-group">
                    <label class="required" for="nom">Nom de famille:</label>
-                   <input type="text" id="nom" name="nom" required value="<?php echo isset($_POST['nom']) ? ($_POST['nom']) : ''; ?>">
+                   <input type="text" id="nom" name="nom" required value="<?php echo isset($_POST['nom']) ? e($_POST['nom']) : ''; ?>">
                </div>
                <div class="form-group">
                    <label class="required" for="prenom">Prénom:</label>
-                   <input type="text" id="prenom" name="prenom" required value="<?php echo isset($_POST['prenom']) ? ($_POST['prenom']) : ''; ?>">
+                   <input type="text" id="prenom" name="prenom" required value="<?php echo isset($_POST['prenom']) ? e($_POST['prenom']) : ''; ?>">
                </div>
                <div class="form-group">
                    <label class="required" for="naissance">Date de naissance:</label>
-                   <input type="date" id="naissance" name="naissance" required value="<?php echo isset($_POST['naissance']) ? ($_POST['naissance']) : ''; ?>">
+                   <input type="date" id="naissance" name="naissance" required value="<?php echo isset($_POST['naissance']) ? e($_POST['naissance']) : ''; ?>">
                </div>
                <div class="form-group">
                    <label class="required" for="mail">Email:</label>
-                   <input type="email" id="mail" name="mail" required value="<?php echo isset($_POST['mail']) ? ($_POST['mail']) : ''; ?>">
+                   <input type="email" id="mail" name="mail" required value="<?php echo isset($_POST['mail']) ? e($_POST['mail']) : ''; ?>">
                </div>
                <div class="form-group">
                    <label class="required" for="mdp">Mot de passe:</label>
@@ -126,7 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
            </form>
 
            <?php if (!empty($error)) : ?>
-             <p style="color:red;"><?php echo ($error); ?></p>
+             <p style="color:red;"><?php echo e($error); ?></p>
             <?php endif; ?>
           
            <div class="login-link">
@@ -136,7 +138,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
    </section>
    <?php include("footer.php") ?>
 
-<script src="../js/vérification.js"></script>
+<script src="../js/validation_inscription.js"></script>
 
 </body>
 </html>

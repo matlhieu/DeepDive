@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 date_default_timezone_set('Europe/Paris');
 
 // Fonction pour obtenir l'API Key
@@ -13,7 +14,6 @@ function getAPIKey($vendeur)
 }
 
 // Récupération des données
-$session_id = $_GET['session'] ?? '';
 $transaction = $_GET['transaction'] ?? '';
 $montant = $_GET['montant'] ?? '';
 $vendeur = $_GET['vendeur'] ?? '';
@@ -29,9 +29,17 @@ if (empty($transaction) || empty($montant) || empty($vendeur) || empty($statut) 
         $erreur = "Vendeur non reconnu.";
     } else {
         $control_attendu = md5($api_key . "#" . $transaction . "#" . $montant . "#" . $vendeur . "#" . $statut . "#");
-        if ($control_attendu !== $control_recu) {
+        if (!hash_equals($control_attendu, $control_recu)) {
             $erreur = "Échec de vérification : données falsifiées.";
         }
+    }
+}
+
+// La transaction et le montant doivent être ceux de la commande lancée dans cette session
+if (empty($erreur)) {
+    $attendu = $_SESSION['paiement_attendu'] ?? null;
+    if (!$attendu || $attendu['transaction'] !== $transaction || $attendu['montant'] !== $montant) {
+        $erreur = "Ce paiement ne correspond pas à votre commande.";
     }
 }
 
@@ -48,6 +56,7 @@ if (empty($erreur) && $statut === "accepted") {
 
         $fichier_commandes = "../json/commandes.json";
         $commandes = file_exists($fichier_commandes) ? json_decode(file_get_contents($fichier_commandes), true) : [];
+        unset($_SESSION['paiement_attendu']); // une réponse ne sert qu'une fois
         $commandes[$transaction] = $commande;
         file_put_contents($fichier_commandes, json_encode($commandes, JSON_PRETTY_PRINT));
         // ➕ Ajout : suppression du voyage dans le panier (si présent)
@@ -86,8 +95,8 @@ if (isset($_SESSION['panier'])) {
         <div class="confirmation" style="text-align: center; padding: 20px;">
             <?php if (!empty($erreur)): ?>
                 <h1>❌ Paiement échoué</h1>
-                <p><?= $erreur ?></p>
-                <a href="recapitulatifv2.php">🔁 Retour au récapitulatif</a>
+                <p><?= e($erreur) ?></p>
+                <a href="recapitulatif.php">🔁 Retour au récapitulatif</a>
             <?php elseif ($statut === "accepted"): ?>
                 <h1>✅ Paiement accepté !</h1>
                 <p>Merci pour votre réservation, votre voyage a bien été enregistrée.</p>
@@ -96,40 +105,38 @@ if (isset($_SESSION['panier'])) {
                 <h1>❌ Paiement refusé</h1>
                 <p>Le paiement a été refusé. </p>
     <form action="paiement.php" method="POST">
-        <input type="hidden" name="id"            value="<?= $_SESSION['voyage_en_cours']['id']           ?? '' ?>">
-        <input type="hidden" name="titre"         value="<?= $_SESSION['voyage_en_cours']['titre']        ?? '' ?>">
-        <input type="hidden" name="titre2"        value="<?= $_SESSION['voyage_en_cours']['titre2']       ?? '' ?>">
-                <input type="hidden" name="image"        value="<?= $_SESSION['voyage_en_cours']['image']       ?? '' ?>">
-        <input type="hidden" name="nb_personnes"  value="<?= $_SESSION['voyage_en_cours']['nb_personnes'] ?? '' ?>">
+        <input type="hidden" name="id"            value="<?= e($_SESSION['voyage_en_cours']['id']           ?? '') ?>">
+        <input type="hidden" name="titre"         value="<?= e($_SESSION['voyage_en_cours']['titre']        ?? '') ?>">
+        <input type="hidden" name="titre2"        value="<?= e($_SESSION['voyage_en_cours']['titre2']       ?? '') ?>">
+                <input type="hidden" name="image"        value="<?= e($_SESSION['voyage_en_cours']['image']       ?? '') ?>">
+        <input type="hidden" name="nb_personnes"  value="<?= e($_SESSION['voyage_en_cours']['nb_personnes'] ?? '') ?>">
 
-        <input type="hidden" name="date_debut"    value="<?= $_SESSION['voyage_en_cours']['date_debut']  ?? '' ?>">
-        <input type="hidden" name="date_fin"      value="<?= $_SESSION['voyage_en_cours']['date_fin']    ?? '' ?>">
-        <input type="hidden" name="date_debut2"   value="<?= $_SESSION['voyage_en_cours']['date_debut2'] ?? '' ?>">
-        <input type="hidden" name="date_fin2"     value="<?= $_SESSION['voyage_en_cours']['date_fin2']   ?? '' ?>">
+        <input type="hidden" name="date_debut"    value="<?= e($_SESSION['voyage_en_cours']['date_debut']  ?? '') ?>">
+        <input type="hidden" name="date_fin"      value="<?= e($_SESSION['voyage_en_cours']['date_fin']    ?? '') ?>">
+        <input type="hidden" name="date_debut2"   value="<?= e($_SESSION['voyage_en_cours']['date_debut2'] ?? '') ?>">
+        <input type="hidden" name="date_fin2"     value="<?= e($_SESSION['voyage_en_cours']['date_fin2']   ?? '') ?>">
 
-        <input type="hidden" name="hebergement"   value="<?= $_SESSION['voyage_en_cours']['hebergement']  ?? '' ?>">
-        <input type="hidden" name="hebergement2"  value="<?= $_SESSION['voyage_en_cours']['hebergement2'] ?? '' ?>">
+        <input type="hidden" name="hebergement"   value="<?= e($_SESSION['voyage_en_cours']['hebergement']  ?? '') ?>">
+        <input type="hidden" name="hebergement2"  value="<?= e($_SESSION['voyage_en_cours']['hebergement2'] ?? '') ?>">
 
-        <input type="hidden" name="restauration"  value="<?= $_SESSION['voyage_en_cours']['restauration']  ?? '' ?>">
-        <input type="hidden" name="restauration2" value="<?= $_SESSION['voyage_en_cours']['restauration2'] ?? '' ?>">
+        <input type="hidden" name="restauration"  value="<?= e($_SESSION['voyage_en_cours']['restauration']  ?? '') ?>">
+        <input type="hidden" name="restauration2" value="<?= e($_SESSION['voyage_en_cours']['restauration2'] ?? '') ?>">
 
-        <input type="hidden" name="transport"     value="<?= $_SESSION['voyage_en_cours']['transport']     ?? '' ?>">
-        <input type="hidden" name="transport2"    value="<?= $_SESSION['voyage_en_cours']['transport2']    ?? '' ?>">
-        <input type="hidden" name="transport3"    value="<?= $_SESSION['voyage_en_cours']['transport3']    ?? '' ?>">
+        <input type="hidden" name="transport"     value="<?= e($_SESSION['voyage_en_cours']['transport']     ?? '') ?>">
+        <input type="hidden" name="transport2"    value="<?= e($_SESSION['voyage_en_cours']['transport2']    ?? '') ?>">
+        <input type="hidden" name="transport3"    value="<?= e($_SESSION['voyage_en_cours']['transport3']    ?? '') ?>">
 
         <?php if (!empty($_SESSION['voyage_en_cours']['activites'])): ?>
             <?php foreach ($_SESSION['voyage_en_cours']['activites'] as $act): ?>
-                <input type="hidden" name="activites[]"  value="<?= ($act) ?>">
+                <input type="hidden" name="activites[]"  value="<?= e($act) ?>">
             <?php endforeach; ?>
         <?php endif; ?>
 
         <?php if (!empty($_SESSION['voyage_en_cours']['activites2'])): ?>
             <?php foreach ($_SESSION['voyage_en_cours']['activites2'] as $act): ?>
-                <input type="hidden" name="activites2[]" value="<?= ($act) ?>">
+                <input type="hidden" name="activites2[]" value="<?= e($act) ?>">
             <?php endforeach; ?>
         <?php endif; ?>
-
-        <input type="hidden" name="prix_total"    value="<?= $_SESSION['voyage_en_cours']['prix_total'] ?? '' ?>">
         <input type="submit" value="Revenir dans la page de paiement">
     </form>
 

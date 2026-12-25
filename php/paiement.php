@@ -1,5 +1,12 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
+require_once __DIR__ . '/tarification.php';
+
+if (!isset($_SESSION['mail'])) {
+    header('Location: login.php');
+    exit();
+}
 
 // Fonction pour obtenir l'API Key
 function getAPIKey($vendeur)
@@ -22,59 +29,57 @@ function getAPIKey($vendeur)
     return "zzzz";
 }
 
-// Récupération des données POST (mêmes noms que dans notre récap)
-$id            = $_POST['id']            ?? '';
-$titre1        = $_POST['titre']         ?? '';
-$titre2        = $_POST['titre2']        ?? '';
-$nb_personnes  = $_POST['nb_personnes']  ?? '';
-$date_debut1   = $_POST['date_debut']    ?? '';
-$date_fin1     = $_POST['date_fin']      ?? '';
-$date_debut2   = $_POST['date_debut2']   ?? '';
-$date_fin2     = $_POST['date_fin2']     ?? '';
-$hebergement1  = $_POST['hebergement']   ?? '';
-$hebergement2  = $_POST['hebergement2']  ?? '';
-$restauration1 = $_POST['restauration']  ?? '';
-$restauration2 = $_POST['restauration2'] ?? '';
-$transport1    = $_POST['transport']     ?? '';
-$transport2    = $_POST['transport2']    ?? '';
-$transport3    = $_POST['transport3']    ?? '';
-$activites1    = $_POST['activites']     ?? [];
-$activites2    = $_POST['activites2']    ?? [];
-$prix_total    = $_POST['prix_total']    ?? '';
-$image         = $_POST['image']         ?? '';
+// Le voyage est relu dans le catalogue : titre, image et prix ne viennent pas du navigateur
+$voyages = json_decode(file_get_contents('../json/voyages.json'), true);
+$id      = (int) ($_POST['id'] ?? -1);
+$voyage  = $voyages[$id] ?? null;
+if (!$voyage) {
+    http_response_code(400);
+    exit('<h1>Erreur : voyage introuvable</h1>');
+}
 
+$texte = fn($cle, $defaut = '') => is_string($_POST[$cle] ?? null) ? $_POST[$cle] : $defaut;
+$liste = fn($cle) => array_values(array_filter((array) ($_POST[$cle] ?? []), 'is_string'));
 
-// On peut à présent stocker en session ou vérifier ce qu'il manque :
-
-$_SESSION['voyage_en_cours'] = [
-  'id'            => $id,
-  'titre'         => $titre1,     
-  'titre2'        => $titre2,
-      'image'         => $image,
-  'nb_personnes'  => $nb_personnes,
-  'date_debut'    => $date_debut1,
-  'date_fin'      => $date_fin1,
-  'date_debut2'   => $date_debut2,
-  'date_fin2'     => $date_fin2,
-  'hebergement'   => $hebergement1,
-  'hebergement2'  => $hebergement2,
-  'restauration'  => $restauration1,
-  'restauration2' => $restauration2,
-  'transport'     => $transport1,
-  'transport2'    => $transport2,
-  'transport3'    => $transport3,
-  'activites'     => $activites1,
-  'activites2'    => $activites2,
-  'prix_total'    => $prix_total
+$choix = [
+    'nb_personnes'  => min(20, max(1, (int) ($_POST['nb_personnes'] ?? 1))),
+    'date_debut'    => $texte('date_debut', $voyage['date_debut']),
+    'date_fin'      => $texte('date_fin', $voyage['date_fin']),
+    'date_debut2'   => $texte('date_debut2', $voyage['date_debut2']),
+    'date_fin2'     => $texte('date_fin2', $voyage['date_fin2']),
+    'hebergement'   => $texte('hebergement'),
+    'hebergement2'  => $texte('hebergement2'),
+    'restauration'  => $texte('restauration'),
+    'restauration2' => $texte('restauration2'),
+    'transport'     => $texte('transport'),
+    'transport2'    => $texte('transport2'),
+    'transport3'    => $texte('transport3'),
+    'activites'     => $liste('activites'),
+    'activites2'    => $liste('activites2'),
 ];
+$prix_total = calculer_tarifs($voyage, $choix)['prix_total'];
 
+$_SESSION['voyage_en_cours'] = ['id' => $id, 'titre' => $voyage['titre'], 'titre2' => $voyage['titre2'], 'image' => $voyage['image']]
+    + $choix
+    + ['prix_total' => $prix_total];
 $_SESSION['panier'][] = $_SESSION['voyage_en_cours'];
+
+// Variables utilisées par l'affichage
+['titre' => $titre1, 'titre2' => $titre2] = $voyage;
+[
+    'nb_personnes' => $nb_personnes,
+    'date_debut' => $date_debut1, 'date_fin' => $date_fin1,
+    'date_debut2' => $date_debut2, 'date_fin2' => $date_fin2,
+    'hebergement' => $hebergement1, 'hebergement2' => $hebergement2,
+    'restauration' => $restauration1, 'restauration2' => $restauration2,
+    'transport' => $transport1, 'transport2' => $transport2, 'transport3' => $transport3,
+    'activites' => $activites1, 'activites2' => $activites2,
+] = $choix;
 
 // Préparation de la payment request
 $vendeur    = "MI-2_H";
 $transaction = uniqid("TRX");
-$session_id = session_id();
-$retour = "http://localhost:8000/php/retour_paiement.php?session=$session_id"; // à adapter selon serveur réel
+$retour = "http://localhost:8000/php/retour_paiement.php"; // à adapter selon serveur réel
 $api_key     = getAPIKey($vendeur);
 
 if ($api_key === "zzzz") {
@@ -82,6 +87,9 @@ if ($api_key === "zzzz") {
 }
 
 $montant = number_format((float)$prix_total, 2, '.', '');
+
+// Mémorisé pour vérifier que la réponse de la banque correspond à cette commande
+$_SESSION['paiement_attendu'] = ['transaction' => $transaction, 'montant' => $montant];
 $control = md5("{$api_key}#{$transaction}#{$montant}#{$vendeur}#{$retour}#");
 
 ?>
@@ -101,36 +109,36 @@ $control = md5("{$api_key}#{$transaction}#{$montant}#{$vendeur}#{$retour}#");
     <h2>Récapitulatif de votre commande</h2>
     <div class="recapitulatif">
 
-      <p><strong>Personnes :</strong> <?= ($nb_personnes) ?></p>
+      <p><strong>Personnes :</strong> <?= e($nb_personnes) ?></p>
       
-      <p><strong>Etape 1 :</strong> <?= ($titre1) ?> &ndash; <?= date('d/m/Y',strtotime($date_debut1)) ?> → <?= date('d/m/Y',strtotime($date_fin1)) ?></p>
-      <p><strong>Hébergements :</strong> <?= ($hebergement1) ?></p>
-      <p><strong>Restauration :</strong> <?= ($restauration1) ?>
-        <p><strong>Transports :</strong> <?= ($transport1) ?>
+      <p><strong>Etape 1 :</strong> <?= e($titre1) ?> &ndash; <?= date('d/m/Y',strtotime($date_debut1)) ?> → <?= date('d/m/Y',strtotime($date_fin1)) ?></p>
+      <p><strong>Hébergements :</strong> <?= e($hebergement1) ?></p>
+      <p><strong>Restauration :</strong> <?= e($restauration1) ?>
+        <p><strong>Transports :</strong> <?= e($transport1) ?>
       <p><strong>Activités :</strong>
         <?= empty($activites1) ? 'aucune' : '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars',$activites1)) . '</li></ul>' ?>
       </p>
 
-      <p><strong>Transports vers la prochaine étape:</strong> <?= ($transport3) ?>
+      <p><strong>Transports vers la prochaine étape:</strong> <?= e($transport3) ?>
       
-      <p><strong>Etape 2 :</strong> <?= ($titre2) ?> &ndash; <?= date('d/m/Y',strtotime($date_debut2)) ?> → <?= date('d/m/Y',strtotime($date_fin2)) ?></p>
-      <p><strong>Hébergements :</strong> <?= ($hebergement2) ?></p>
-      <p><strong>Restauration :</strong> <?= ($restauration2) ?>
-        <p><strong>Transports :</strong> <?= ($transport2) ?>
+      <p><strong>Etape 2 :</strong> <?= e($titre2) ?> &ndash; <?= date('d/m/Y',strtotime($date_debut2)) ?> → <?= date('d/m/Y',strtotime($date_fin2)) ?></p>
+      <p><strong>Hébergements :</strong> <?= e($hebergement2) ?></p>
+      <p><strong>Restauration :</strong> <?= e($restauration2) ?>
+        <p><strong>Transports :</strong> <?= e($transport2) ?>
       <p><strong>Activités :</strong>
-        <?= empty($activites2) ? 'aucune' : '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars',$activites1)) . '</li></ul>' ?>
+        <?= empty($activites2) ? 'aucune' : '<ul><li>' . implode('</li><li>', array_map('htmlspecialchars',$activites2)) . '</li></ul>' ?>
       </p>
 
-      <p><strong>Montant total :</strong> <?= $montant ?> €</p>
+      <p><strong>Montant total :</strong> <?= e($montant) ?> €</p>
     </div>
 
     <h2>Procéder au paiement</h2>
     <form action="https://www.plateforme-smc.fr/cybank/index.php" method="POST">
-      <input type="hidden" name="transaction" value="<?= $transaction ?>">
-      <input type="hidden" name="montant"     value="<?= $montant ?>">
-      <input type="hidden" name="vendeur"     value="<?= $vendeur ?>">
-      <input type="hidden" name="retour"      value="<?= $retour ?>">
-      <input type="hidden" name="control"     value="<?= $control ?>">
+      <input type="hidden" name="transaction" value="<?= e($transaction) ?>">
+      <input type="hidden" name="montant"     value="<?= e($montant) ?>">
+      <input type="hidden" name="vendeur"     value="<?= e($vendeur) ?>">
+      <input type="hidden" name="retour"      value="<?= e($retour) ?>">
+      <input type="hidden" name="control"     value="<?= e($control) ?>">
       <input type="submit" value="Payer maintenant">
     </form>
   </div>

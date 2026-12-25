@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 date_default_timezone_set('Europe/Paris');
 
 if (!isset($_SESSION['mail'])) {
@@ -41,7 +42,7 @@ if (file_exists("../json/commandes.json")) {
 
 <div class="side">
     <button onclick="window.location.href='profil.php'">Mes infos</button>
-    <button onclick="window.location.href='profilv2.php'">Mes réservations</button>
+    <button onclick="window.location.href='mes_reservations.php'">Mes réservations</button>
 </div>
 
 <div class="ensemble-carré-info">
@@ -50,9 +51,9 @@ if (file_exists("../json/commandes.json")) {
 <?php else: ?>
     <?php foreach ($commandes as $commande): ?>
         <div class="un-carré-info">
-  <img src="<?= ($commande['image']) ?>" alt="<?= ($commande['titre']) ?>">
+  <img src="<?= e($commande['image']) ?>" alt="<?= e($commande['titre']) ?>">
             <div class="info-texte">
-                <h3> Étape 1 : <?= ($commande['titre']) ?> <br> Étape 2 : <?= ($commande['titre2']) ?> </h3>
+                <h3> Étape 1 : <?= e($commande['titre']) ?> <br> Étape 2 : <?= e($commande['titre2']) ?> </h3>
  <b>Voici les options du voyage :
                         <br>
                         <br>
@@ -62,12 +63,12 @@ if (file_exists("../json/commandes.json")) {
                             $commande['timestamp_fin2']  = strtotime($commande['date_fin2']);
                         ?>
                       📅 Du <?= date('d/m/Y', $commande['timestamp_debut']) ?> au <?= date('d/m/Y', $commande['timestamp_fin2']) ?><br>
-                      💶 <?= ($commande['montant']) ?> € payés pour <?= $commande['nb_personnes'] ?> personne(s)<br>
+                      💶 <?= e($commande['montant']) ?> € payés pour <?= e($commande['nb_personnes']) ?> personne(s)<br>
                         <br> <br>
-                    🧾 Transaction : <?= ($commande['transaction']) ?>
+                    🧾 Transaction : <?= e($commande['transaction']) ?>
                 </b>
                 <br><br>
-                <a href="commande_payee.php?transaction=<?= $commande['transaction'] ?>" class="boutton-recherche">Voir les détails</a>
+                <a href="commande_payee.php?transaction=<?= e($commande['transaction']) ?>" class="boutton-recherche">Voir les détails</a>
             </div>
         </div>
     <?php endforeach; ?>

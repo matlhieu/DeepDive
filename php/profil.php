@@ -1,5 +1,6 @@
 <?php
 session_start();
+require_once __DIR__ . '/securite.php';
 if (!isset($_SESSION['role'])){		
 	header('Location: login.php');
 	exit();
@@ -25,36 +26,35 @@ if (!isset($_SESSION['role'])){
 	    
         <div class="side">
             <button onclick="window.location.href='profil.php'">Mes infos</button>
-            <button onclick="window.location.href='profilv2.php'">Mes réservations</button>
+            <button onclick="window.location.href='mes_reservations.php'">Mes réservations</button>
         </div>
 
         <div class="profile-field">
             <label for="nom">Nom :</label>
-            <span id="nom"><?php echo ($_SESSION['nom']); ?></span>
-            <button class="edit-btn" onclick="editField('nom')">Modifier</button>
+            <span id="nom"><?php echo e($_SESSION['nom']); ?></span>
+            <button class="edit-btn">Modifier</button>
         </div>
 
         <div class="profile-field">
             <label for="prenom">Prénom :</label>
-            <span id="prenom"><?php echo ($_SESSION['prenom']); ?></span>
-            <button class="edit-btn" onclick="editField('prenom')">Modifier</button>
+            <span id="prenom"><?php echo e($_SESSION['prenom']); ?></span>
+            <button class="edit-btn">Modifier</button>
         </div>
 
         <div class="profile-field">
             <label for="email">Email:</label>
-            <span id="email"><?php echo ($_SESSION['mail']); ?></span>
-            <button class="edit-btn" onclick="editField('email')">Modifier</button>
+            <span id="email"><?php echo e($_SESSION['mail']); ?></span>
         </div>
 
         <div class="profile-field">
             <label for="naissance">Date de naissance:</label>
-            <span id="naissance"><?php echo ($_SESSION['naissance']); ?></span>
-            <button class="edit-btn" onclick="editField('naissance')">Modifier</button>
+            <span id="naissance"><?php echo e($_SESSION['naissance']); ?></span>
+            <button class="edit-btn">Modifier</button>
         </div>
 
         <div class="profile-field">
             <label for="role">Statut :</label>
-            <span id="role"><?php echo ($_SESSION['role']); ?></span>
+            <span id="role"><?php echo e($_SESSION['role']); ?></span>
         </div>
 
         <a href="logout.php" class="logout-btn">Déconnexion</a>
